@@ -1,0 +1,111 @@
+### Test AI-Powered Candidate Evaluation Flow
+
+### 1. Test initial chat with AI evaluation
+POST http://localhost:3000/ai-agent/chat
+Content-Type: application/json
+
+{
+  "message": "I need a React developer in Lagos",
+  "userId": "test-user-ai-eval"
+}
+
+### 2. Test follow-up with session ID using main chat endpoint (RECOMMENDED)
+POST http://localhost:3000/ai-agent/chat
+Content-Type: application/json
+
+{
+  "message": "Show me candidates with 5+ years experience",
+  "sessionId": "REPLACE_WITH_SESSION_ID_FROM_ABOVE"
+}
+
+### 2a. Alternative: Test follow-up using dedicated endpoint with "response" field
+POST http://localhost:3000/ai-agent/chat/REPLACE_WITH_SESSION_ID/follow-up
+Content-Type: application/json
+
+{
+  "response": "Show me candidates with 5+ years experience"
+}
+
+### 2b. Alternative: Test follow-up using message endpoint with "message" field
+POST http://localhost:3000/ai-agent/chat/REPLACE_WITH_SESSION_ID/message
+Content-Type: application/json
+
+{
+  "message": "Show me candidates with 5+ years experience"
+}
+
+### 3. Check evaluation limits configuration
+GET http://localhost:3000/ai-agent/config/evaluation-limits
+
+### 4. Update evaluation limits (test with different numbers)
+POST http://localhost:3000/ai-agent/config/evaluation-limits
+Content-Type: application/json
+
+{
+  "maxCandidates": 15
+}
+
+### 5. Test with different job search
+POST http://localhost:3000/ai-agent/chat
+Content-Type: application/json
+
+{
+  "message": "Find me digital marketers with SEO experience",
+  "userId": "test-user-marketing"
+}
+
+### 6. Test health check
+GET http://localhost:3000/ai-agent/health
+
+### 7. Test skill suggestions
+GET http://localhost:3000/ai-agent/skills/suggestions?q=react
+
+### 8. Test demo endpoint
+POST http://localhost:3000/ai-agent/demo
+Content-Type: application/json
+
+{
+  "query": "senior backend developer with Node.js experience"
+}
+
+### 9. Test candidate creation (should work without validation errors)
+POST http://localhost:3000/candidates
+Content-Type: application/json
+
+{
+  "firstname": "John",
+  "lastname": "Doe",
+  "email": "john.doe.test@example.com",
+  "phoneNumber": "+234-801-234-5678",
+  "yearsExperience": 5,
+  "seniorityLevel": "mid",
+  "preferredWorkMode": "FULLTIME_REMOTE",
+  "country": "Nigeria",
+  "state": "Lagos",
+  "city": "Lagos",
+  "salaryExpectationMin": 150000,
+  "salaryExpectationMax": 250000,
+  "salaryCurrency": "NGN",
+  "availabilityStatus": "available",
+  "primarySkills": ["react", "javascript", "nodejs"],
+  "softSkills": ["communication", "teamwork"],
+  "linkedinProfile": "https://linkedin.com/in/johndoe",
+  "source": "api_test"
+}
+
+### 10. Test minimal candidate creation
+POST http://localhost:3000/candidates
+Content-Type: application/json
+
+{
+  "firstname": "Jane",
+  "lastname": "Smith",
+  "email": "jane.smith.test@example.com",
+  "phoneNumber": "+234-802-345-6789",
+  "yearsExperience": 3,
+  "country": "Nigeria",
+  "state": "Abuja"
+}
+
+### 11. Get all candidates to verify creation
+GET http://localhost:3000/candidates

@@ -27,6 +27,7 @@ export class CandidateController {
     description: 'Invalid input data'
   })
   async create(@Body() createCandidateDto: CreateCandidateDto): Promise<CandidateResponseDto> {
+    console.log(createCandidateDto)
     return this.candidateService.create(createCandidateDto);
   }
 

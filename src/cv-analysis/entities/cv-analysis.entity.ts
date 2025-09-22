@@ -15,7 +15,7 @@ export class CVAnalysis {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ name: 'candidate_id', type: 'uuid', nullable: false, unique: true })
+  @Column({ name: 'candidate_id', type: 'uuid', nullable: false })
   candidateId: string;
 
   @Column({ name: 'cv_url', nullable: false })
@@ -83,6 +83,16 @@ export class CVAnalysis {
 
   @Column({ name: 'experience_summary', type: 'text', nullable: true })
   experienceSummary?: string;
+
+  // AI-generated summary for candidate evaluation
+  @Column({ name: 'ai_generated_summary', type: 'text', nullable: true })
+  aiGeneratedSummary?: string;
+
+  @Column('text', { name: 'key_strengths', array: true, nullable: true })
+  keyStrengths?: string[];
+
+  @Column('text', { name: 'career_highlights', array: true, nullable: true })
+  careerHighlights?: string[];
 
   @Column({ type: 'jsonb', nullable: true })
   education?: any;

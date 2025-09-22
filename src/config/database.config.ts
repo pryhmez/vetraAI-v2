@@ -13,7 +13,7 @@ export const getDatabaseConfig = (configService: ConfigService): TypeOrmModuleOp
     database: configService.get<string>('DB_NAME', 'vetraai'),
     entities: [__dirname + '/../**/*.entity{.ts,.js}'],
     synchronize: configService.get<string>('NODE_ENV') === 'development',
-    logging: configService.get<string>('NODE_ENV') === 'development',
+    logging: false, // Disable query logging
     // SSL configuration matching Python's approach
     ssl: dbSsl ? {
       rejectUnauthorized: false,

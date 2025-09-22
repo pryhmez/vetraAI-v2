@@ -21,21 +21,13 @@ export class CreateCandidateDto {
   @ApiProperty({ description: 'Phone number of the candidate' })
   @IsString()
   @IsNotEmpty()
-  phoneNumber: string;
+  phone_number: string;
 
   @ApiProperty({ description: 'Years of experience', minimum: 0, maximum: 50 })
   @IsNumber()
   @Min(0)
   @Max(50)
-  yearsExperience: number;
-
-  @ApiPropertyOptional({
-    description: 'Seniority level',
-    enum: SeniorityLevel
-  })
-  @IsOptional()
-  @IsEnum(SeniorityLevel)
-  seniorityLevel?: SeniorityLevel;
+  years_experience: number;
 
   @ApiPropertyOptional({
     description: 'Preferred work mode',
@@ -43,7 +35,7 @@ export class CreateCandidateDto {
   })
   @IsOptional()
   @IsEnum(WorkMode)
-  preferredWorkMode?: WorkMode;
+  preferred_work_mode?: WorkMode;
 
   @ApiProperty({ description: 'Country of residence' })
   @IsString()
@@ -91,28 +83,28 @@ export class CreateCandidateDto {
   @IsDateString()
   availableFrom?: string;
 
-  // Legacy fields (will be moved to normalized tables later)
+  // Skills from main VetraAI application
   @ApiPropertyOptional({ description: 'Primary technical skills', type: [String] })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
-  primarySkills?: string[];
+  primary_skills?: string[];
 
   @ApiPropertyOptional({ description: 'Soft skills', type: [String] })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
-  softSkills?: string[];
+  soft_skills?: string[];
 
   @ApiPropertyOptional({ description: 'LinkedIn profile URL' })
   @IsOptional()
   @IsString()
-  linkedinProfile?: string;
+  linkedin_profile?: string;
 
   @ApiPropertyOptional({ description: 'GitHub portfolio URL' })
   @IsOptional()
   @IsString()
-  githubPortfolio?: string;
+  github_portfolio?: string;
 
   @ApiPropertyOptional({ description: 'Portfolio website URL' })
   @IsOptional()
@@ -122,7 +114,7 @@ export class CreateCandidateDto {
   @ApiPropertyOptional({ description: 'S3 key for CV file' })
   @IsOptional()
   @IsString()
-  cvS3Key?: string;
+  cv_s3_key?: string;
 
   @ApiPropertyOptional({ description: 'S3 key for profile photo' })
   @IsOptional()
@@ -132,7 +124,7 @@ export class CreateCandidateDto {
   @ApiPropertyOptional({ description: 'Submission ID for tracking' })
   @IsOptional()
   @IsString()
-  submissionId?: string;
+  submission_id?: string;
 
   @ApiPropertyOptional({ description: 'Source of candidate (form, import, referral, etc.)' })
   @IsOptional()

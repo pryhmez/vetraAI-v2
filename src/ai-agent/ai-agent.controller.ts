@@ -87,7 +87,7 @@ export class AIAgentController {
   }
 
   @Post('chat/:sessionId/follow-up')
-  @ApiOperation({ summary: 'Send a follow-up response in an existing conversation' })
+  @ApiOperation({ summary: 'Send a follow-up response in an existing conversation (use "response" field)' })
   @ApiParam({ name: 'sessionId', description: 'Chat session ID' })
   @ApiResponse({
     status: 200,
@@ -105,7 +105,37 @@ export class AIAgentController {
       throw new BadRequestException('Follow-up response cannot be empty');
     }
 
-    return await this.aiAgentService.handleFollowUp(sessionId, followUpDto.response.trim());
+    // Use the main chat processing with sessionId
+    return await this.aiAgentService.processChat({
+      message: followUpDto.response.trim(),
+      sessionId: sessionId,
+    });
+  }
+
+  @Post('chat/:sessionId/message')
+  @ApiOperation({ summary: 'Send a follow-up message in an existing conversation (use "message" field)' })
+  @ApiParam({ name: 'sessionId', description: 'Chat session ID' })
+  @ApiResponse({
+    status: 200,
+    description: 'AI agent follow-up response'
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Chat session not found'
+  })
+  async followUpMessage(
+    @Param('sessionId') sessionId: string,
+    @Body() messageDto: { message: string }
+  ): Promise<ChatResponse> {
+    if (!messageDto.message || messageDto.message.trim().length === 0) {
+      throw new BadRequestException('Message cannot be empty');
+    }
+
+    // Use the main chat processing with sessionId
+    return await this.aiAgentService.processChat({
+      message: messageDto.message.trim(),
+      sessionId: sessionId,
+    });
   }
 
   @Get('chat/:sessionId/history')
@@ -210,5 +240,25 @@ export class AIAgentController {
       status: 'healthy',
       timestamp: new Date().toISOString(),
     };
+  }
+
+  @Get('config/evaluation-limits')
+  @ApiOperation({ summary: 'Get current candidate evaluation limits' })
+  @ApiResponse({
+    status: 200,
+    description: 'Current evaluation configuration'
+  })
+  async getEvaluationLimits(): Promise<{ maxCandidates: number }> {
+    return await this.aiAgentService.getEvaluationLimits();
+  }
+
+  @Post('config/evaluation-limits')
+  @ApiOperation({ summary: 'Update candidate evaluation limits' })
+  @ApiResponse({
+    status: 200,
+    description: 'Evaluation limits updated successfully'
+  })
+  async updateEvaluationLimits(@Body() config: { maxCandidates: number }): Promise<{ message: string; maxCandidates: number }> {
+    return await this.aiAgentService.updateEvaluationLimits(config.maxCandidates);
   }
 }

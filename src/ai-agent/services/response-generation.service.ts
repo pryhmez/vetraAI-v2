@@ -11,8 +11,13 @@ export interface CandidateResult {
   primarySkills: string[];
   location: string;
   seniorityLevel?: string;
+  submissionId?: string; // Added for main service tracking
   matchScore?: number;
   matchReason?: string;
+  strengths?: string[];
+  concerns?: string[];
+  fitAssessment?: 'excellent' | 'good' | 'fair' | 'poor';
+  aiConfidence?: number;
 }
 
 export interface AIResponse {
@@ -38,27 +43,28 @@ export class ResponseGenerationService {
     const apiKey = this.configService.get<string>('GEMINI_API_KEY');
     if (apiKey) {
       this.genAI = new GoogleGenerativeAI(apiKey);
-      this.model = this.genAI.getGenerativeModel({ model: 'gemini-pro' });
+      this.model = this.genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
     }
   }
 
   async generateResponse(
     queryAnalysis: QueryAnalysis,
     candidates: CandidateResult[],
-    conversationContext?: ConversationContext
+    conversationContext?: ConversationContext,
+    evaluationBatch?: any
   ): Promise<AIResponse> {
     try {
       if (!this.model) {
         return this.fallbackResponse(queryAnalysis, candidates, conversationContext);
       }
 
-      const prompt = this.buildResponsePrompt(queryAnalysis, candidates, conversationContext);
+      const prompt = this.buildResponsePrompt(queryAnalysis, candidates, conversationContext, evaluationBatch);
       const result = await this.model.generateContent(prompt);
       const response = await result.response;
       const responseText = response.text();
 
       const aiResponse = this.parseAIResponse(responseText);
-      return this.enhanceResponse(aiResponse, queryAnalysis, candidates, conversationContext);
+      return this.enhanceResponse(aiResponse, queryAnalysis, candidates, conversationContext, evaluationBatch);
     } catch (error) {
       console.error('Response generation failed:', error);
       return this.fallbackResponse(queryAnalysis, candidates, conversationContext);
@@ -68,7 +74,8 @@ export class ResponseGenerationService {
   private buildResponsePrompt(
     queryAnalysis: QueryAnalysis,
     candidates: CandidateResult[],
-    context?: ConversationContext
+    context?: ConversationContext,
+    evaluationBatch?: any
   ): string {
     const contextInfo = context ? `
 Conversation Context:
@@ -78,13 +85,25 @@ Conversation Context:
 - User Preferences: ${JSON.stringify(context.userPreferences || {})}
 ` : '';
 
+    const evaluationInfo = evaluationBatch ? `
+AI Evaluation Summary:
+- Total Evaluated: ${evaluationBatch.totalProcessed}
+- Average Match Score: ${evaluationBatch.averageMatchScore}%
+- Top Candidates (70+): ${evaluationBatch.topCandidatesCount}
+- Summary: ${evaluationBatch.batchSummary}
+` : '';
+
     const candidateInfo = candidates.length > 0 ? `
 Found Candidates (${candidates.length}):
 ${candidates.slice(0, 5).map((c, i) => `
 ${i + 1}. ${c.name} - ${c.yearsExperience} years experience
    Skills: ${c.primarySkills.join(', ')}
    Location: ${c.location}
-   Match Score: ${c.matchScore || 'N/A'}%
+   AI Match Score: ${c.matchScore || 'N/A'}%
+   Match Reason: ${c.matchReason || 'N/A'}
+   Fit Assessment: ${c.fitAssessment || 'N/A'}
+   ${c.strengths ? `Strengths: ${c.strengths.join(', ')}` : ''}
+   ${c.concerns ? `Concerns: ${c.concerns.join(', ')}` : ''}
 `).join('')}
 ${candidates.length > 5 ? `... and ${candidates.length - 5} more candidates` : ''}
 ` : 'No candidates found matching the criteria.';
@@ -102,15 +121,18 @@ User Query Analysis:
 
 ${contextInfo}
 
+${evaluationInfo}
+
 ${candidateInfo}
 
 Generate a response that:
 1. Is friendly, conversational, and helpful
-2. Summarizes the search results naturally
-3. Highlights top candidates with specific details
-4. Asks relevant follow-up questions to refine the search
-5. Suggests useful filters or refinements
-6. Matches the conversation stage (initial/refining/detailed)
+2. Summarizes the AI evaluation results naturally
+3. Highlights top candidates with AI-determined strengths and fit assessment
+4. Mentions specific match scores and reasons from AI evaluation
+5. Asks relevant follow-up questions to refine the search
+6. Suggests useful filters or refinements based on AI insights
+7. Matches the conversation stage (initial/refining/detailed)
 
 Return ONLY a JSON object with this structure:
 {
@@ -159,7 +181,8 @@ Guidelines:
     aiResponse: any,
     queryAnalysis: QueryAnalysis,
     candidates: CandidateResult[],
-    context?: ConversationContext
+    context?: ConversationContext,
+    evaluationBatch?: any
   ): AIResponse {
     return {
       message: aiResponse.message || this.generateFallbackMessage(queryAnalysis, candidates),

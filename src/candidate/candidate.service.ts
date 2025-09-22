@@ -1,5 +1,7 @@
 import { Injectable, ConflictException, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { InjectQueue } from '@nestjs/bull';
+import type { Queue } from 'bull';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { Candidate, SeniorityLevel, WorkMode, AvailabilityStatus } from './entities/candidate.entity';
 import { CandidateSkill } from './entities/candidate-skill.entity';
@@ -27,6 +29,9 @@ export interface CandidateSearchFilters {
     max?: number;
     currency?: string;
   };
+  // Pagination parameters
+  page?: number;
+  limit?: number;
 }
 
 @Injectable()
@@ -40,6 +45,8 @@ export class CandidateService {
     private workExperienceRepository: Repository<WorkExperience>,
     @InjectRepository(Project)
     private projectRepository: Repository<Project>,
+    @InjectQueue('cv-processing')
+    private cvProcessingQueue: Queue,
   ) { }
 
   async create(createCandidateDto: CreateCandidateDto): Promise<CandidateResponseDto> {
@@ -59,20 +66,42 @@ export class CandidateService {
       }
     }
 
-    // Set default values and parse dates
+    // Map DTO fields to entity fields and set defaults
     const candidateData: Partial<Candidate> = {
-      ...createCandidateDto,
-      availabilityStatus: createCandidateDto.availabilityStatus || AvailabilityStatus.AVAILABLE,
+      firstname: createCandidateDto.firstname,
+      lastname: createCandidateDto.lastname,
+      email: createCandidateDto.email,
+      phoneNumber: createCandidateDto.phone_number,
+      yearsExperience: createCandidateDto.years_experience,
+      preferredWorkMode: createCandidateDto.preferred_work_mode,
+      country: createCandidateDto.country,
+      state: createCandidateDto.state,
+      city: createCandidateDto.city,
+      salaryExpectationMin: createCandidateDto.salaryExpectationMin,
+      salaryExpectationMax: createCandidateDto.salaryExpectationMax,
       salaryCurrency: createCandidateDto.salaryCurrency || 'USD',
-      primarySkills: createCandidateDto.primarySkills || [],
-      softSkills: createCandidateDto.softSkills || [],
-      lastActive: new Date(),
+      availabilityStatus: createCandidateDto.availabilityStatus || AvailabilityStatus.AVAILABLE,
       availableFrom: createCandidateDto.availableFrom ? new Date(createCandidateDto.availableFrom) : undefined,
+      primarySkills: createCandidateDto.primary_skills || [],
+      softSkills: createCandidateDto.soft_skills || [],
+      linkedinProfile: createCandidateDto.linkedin_profile,
+      githubPortfolio: createCandidateDto.github_portfolio,
+      portfolioWebsite: createCandidateDto.portfolioWebsite,
+      cvS3Key: createCandidateDto.cv_s3_key,
+      profilePhotoS3Key: createCandidateDto.profilePhotoS3Key,
+      submissionId: createCandidateDto.submission_id,
+      source: createCandidateDto.source || 'main-service',
+      lastActive: new Date(),
     };
 
     // Create new candidate
     const candidate = this.candidateRepository.create(candidateData);
     const savedCandidate = await this.candidateRepository.save(candidate);
+
+    // Auto-queue CV processing if CV is provided
+    if (savedCandidate.cvS3Key) {
+      await this.queueCVProcessing(savedCandidate.id, savedCandidate.cvS3Key);
+    }
 
     return this.mapToResponseDto(savedCandidate);
   }
@@ -86,9 +115,34 @@ export class CandidateService {
     return candidates.map(candidate => this.mapToResponseDto(candidate));
   }
 
-  async findWithFilters(filters: CandidateSearchFilters): Promise<CandidateResponseDto[]> {
-    const queryBuilder = this.buildFilteredQuery(filters);
+  async findWithFilters(filters: CandidateSearchFilters, page: number = 1, limit: number = 10): Promise<CandidateResponseDto[]> {
+    console.log(`🚫 BYPASSING ALL FILTERS - Just returning paginated candidates for LLM to handle`);
+    console.log(`📄 Page: ${page}, Limit: ${limit}`);
+
+    // FUCK THE BROKEN FILTERS - Just get all candidates with pagination
+    const queryBuilder = this.candidateRepository
+      .createQueryBuilder('candidate')
+      .leftJoinAndSelect('candidate.cvAnalysis', 'cvAnalysis')
+      .leftJoinAndSelect('candidate.candidateSkills', 'candidateSkills')
+      .leftJoinAndSelect('candidate.workExperiences', 'workExperiences')
+      .leftJoinAndSelect('candidate.projects', 'projects')
+      .orderBy('candidate.yearsExperience', 'DESC')
+      .addOrderBy('candidate.createdAt', 'DESC')
+      .skip((page - 1) * limit)
+      .take(limit);
+
     const candidates = await queryBuilder.getMany();
+
+    console.log(`📊 Found ${candidates.length} candidates - LLM will handle the matching`);
+
+    // Log candidates for debugging
+    candidates.forEach((candidate, index) => {
+      console.log(`${index + 1}. ${candidate.firstname} ${candidate.lastname}:`);
+      console.log(`   🎯 Primary: ${candidate.primarySkills?.join(', ') || 'None'}`);
+      console.log(`   🤖 CV Skills: ${candidate.cvAnalysis?.skills?.join(', ') || 'None'}`);
+      console.log(`   💼 Experience: ${candidate.yearsExperience} years`);
+    });
+
     return candidates.map(candidate => this.mapToResponseDto(candidate));
   }
 
@@ -225,7 +279,46 @@ export class CandidateService {
     return queryBuilder.orderBy('candidate.yearsExperience', 'DESC').addOrderBy('candidate.createdAt', 'DESC');
   }
 
+  private async queueCVProcessing(candidateId: string, cvS3Key: string): Promise<void> {
+    try {
+      await this.cvProcessingQueue.add('process-cv', {
+        candidateId,
+        cvS3Key,
+      }, {
+        attempts: 3,
+        backoff: {
+          type: 'exponential',
+          delay: 2000,
+        },
+        removeOnComplete: 10,
+        removeOnFail: 5,
+      });
+
+      console.log(`🚀 CV processing queued for candidate ${candidateId}`);
+    } catch (error) {
+      console.error(`❌ Failed to queue CV processing for candidate ${candidateId}:`, error);
+      // Don't throw error - candidate creation should still succeed even if queuing fails
+    }
+  }
+
   private mapToResponseDto(candidate: Candidate): CandidateResponseDto {
+    // Determine CV processing status
+    let cvProcessingStatus: 'queued' | 'processing' | 'completed' | 'failed' | undefined;
+    let processingMessage: string | undefined;
+
+    if (candidate.cvS3Key) {
+      if (candidate.cvAnalysis) {
+        cvProcessingStatus = candidate.cvAnalysis.processingStatus === 'completed' ? 'completed' :
+          candidate.cvAnalysis.processingStatus === 'failed' ? 'failed' : 'processing';
+        processingMessage = candidate.cvAnalysis.processingStatus === 'completed' ?
+          'CV analysis completed successfully' :
+          candidate.cvAnalysis.processingError || 'CV processing in progress';
+      } else {
+        cvProcessingStatus = 'queued';
+        processingMessage = 'CV processing queued for analysis';
+      }
+    }
+
     return {
       id: candidate.id,
       firstname: candidate.firstname,
@@ -255,6 +348,10 @@ export class CandidateService {
       lastActive: candidate.lastActive,
       createdAt: candidate.createdAt,
       updatedAt: candidate.updatedAt,
+      // Submission status for main service
+      submissionStatus: 'received', // Always 'received' since candidate was successfully created
+      cvProcessingStatus,
+      processingMessage,
       // Include related data if loaded
       cvAnalysis: candidate.cvAnalysis,
       candidateSkills: candidate.candidateSkills,

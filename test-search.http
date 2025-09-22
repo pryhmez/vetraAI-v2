@@ -1,0 +1,35 @@
+### Test Candidate Search with JavaScript Skills
+GET http://localhost:3000/api/v2/candidates/search?skills=javascript,react
+
+### Test Candidate Search with TypeScript Skills  
+GET http://localhost:3000/api/v2/candidates/search?skills=typescript,nestjs
+
+### Test Candidate Search with Python
+GET http://localhost:3000/api/v2/candidates/search?skills=python
+
+### Test Candidate Search with Node.js
+GET http://localhost:3000/api/v2/candidates/search?skills=node.js
+
+### Test AI Agent Chat for Backend Developer
+POST http://localhost:3000/api/v2/ai-agent/chat
+Content-Type: application/json
+
+{
+  "message": "Find me a backend developer with TypeScript and NestJS experience"
+}
+
+### Test AI Agent Chat for Frontend Developer
+POST http://localhost:3000/api/v2/ai-agent/chat
+Content-Type: application/json
+
+{
+  "message": "I need a React developer with TypeScript experience"
+}
+
+### Test AI Agent Chat for Python Developer
+POST http://localhost:3000/api/v2/ai-agent/chat
+Content-Type: application/json
+
+{
+  "message": "Find Python developers"
+}

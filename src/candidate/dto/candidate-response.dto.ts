@@ -86,6 +86,16 @@ export class CandidateResponseDto {
   @ApiProperty({ description: 'Last update date' })
   updatedAt: Date;
 
+  // Submission status for main service
+  @ApiProperty({ description: 'Submission status', default: 'received' })
+  submissionStatus: 'received' | 'processing' | 'completed' | 'failed';
+
+  @ApiPropertyOptional({ description: 'CV processing status' })
+  cvProcessingStatus?: 'queued' | 'processing' | 'completed' | 'failed';
+
+  @ApiPropertyOptional({ description: 'Processing message' })
+  processingMessage?: string;
+
   // Related data (optional, loaded with relations)
   @ApiPropertyOptional({ description: 'CV analysis data' })
   cvAnalysis?: any;

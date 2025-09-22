@@ -6,6 +6,7 @@ import { QueryProcessingService } from './services/query-processing.service';
 import { SkillExpansionService } from './services/skill-expansion.service';
 import { ConversationService } from './services/conversation.service';
 import { ResponseGenerationService } from './services/response-generation.service';
+import { CandidateEvaluationService } from './services/candidate-evaluation.service';
 import { CandidateModule } from '../candidate/candidate.module';
 import { Candidate } from '../candidate/entities/candidate.entity';
 import { CandidateSkill } from '../candidate/entities/candidate-skill.entity';
@@ -37,6 +38,7 @@ import { ChatMessage } from './entities/chat-message.entity';
     SkillExpansionService,
     ConversationService,
     ResponseGenerationService,
+    CandidateEvaluationService,
   ],
   exports: [AIAgentService],
 })

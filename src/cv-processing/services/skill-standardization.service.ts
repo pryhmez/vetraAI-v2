@@ -37,7 +37,7 @@ export class SkillStandardizationService {
     const apiKey = this.configService.get<string>('GEMINI_API_KEY');
     if (apiKey) {
       this.genAI = new GoogleGenerativeAI(apiKey);
-      this.model = this.genAI.getGenerativeModel({ model: 'gemini-pro' });
+      this.model = this.genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
     }
   }
 
@@ -47,6 +47,7 @@ export class SkillStandardizationService {
     tools: string[];
     frameworks: string[];
   }): Promise<SkillStandardizationResult> {
+    console.log(`🔧 Standardizing ${skills.technical.length + skills.soft.length + skills.tools.length + skills.frameworks.length} total skills using basic standardization (AI disabled to save quota)`);
 
     // Process each category
     const [technicalSkills, softSkills, tools, frameworks] = await Promise.all([
@@ -146,8 +147,13 @@ export class SkillStandardizationService {
   }
 
   private async standardizeWithAI(skillName: string, category: string): Promise<StandardizedSkill | null> {
+    // TEMPORARILY DISABLED: AI standardization uses too many API calls
+    // Use basic standardization instead to save quota for main CV analysis
+    console.log(`⚠️ Skipping AI standardization for ${skillName} to save API quota`);
+    return this.basicStandardization(skillName, category);
+
+    /* ORIGINAL AI CODE - COMMENTED OUT TO SAVE QUOTA
     if (!this.model) {
-      // Fallback to basic standardization without AI
       return this.basicStandardization(skillName, category);
     }
 
@@ -162,6 +168,7 @@ export class SkillStandardizationService {
       console.error(`AI standardization failed for ${skillName}:`, error);
       return this.basicStandardization(skillName, category);
     }
+    */
   }
 
   private buildStandardizationPrompt(skillName: string, category: string): string {

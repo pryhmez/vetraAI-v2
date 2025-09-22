@@ -1,0 +1,61 @@
+### Test Candidate Submission with Auto CV Processing
+POST http://localhost:3000/api/v2/candidates
+Content-Type: application/json
+
+{
+  "firstname": "John",
+  "lastname": "Doe",
+  "email": "john.doe@example.com",
+  "phone_number": "+234123456789",
+  "years_experience": 5,
+  "preferred_work_mode": "FULLTIME_REMOTE",
+  "primary_skills": ["JavaScript", "React", "Node.js", "Python"],
+  "soft_skills": ["Communication", "Leadership", "Problem Solving"],
+  "linkedin_profile": "https://linkedin.com/in/johndoe",
+  "github_portfolio": "https://github.com/johndoe",
+  "country": "NG",
+  "state": "Lagos",
+  "cv_s3_key": "submissions/cv/1752263703199.pdf",
+  "submission_id": "SB1234567890123"
+}
+### Test Backend Developer Candidate
+POST http://localhost:3000/api/v2/candidates
+Content-Type: application/json
+
+{
+  "firstname": "Jane",
+  "lastname": "Smith",
+  "email": "jane.smith@example.com",
+  "phone_number": "+234987654321",
+  "years_experience": 7,
+  "preferred_work_mode": "FULLTIME_REMOTE",
+  "primary_skills": ["TypeScript", "NestJS", "PostgreSQL", "Docker", "AWS"],
+  "soft_skills": ["Communication", "Team Leadership", "Problem Solving"],
+  "linkedin_profile": "https://linkedin.com/in/janesmith",
+  "github_portfolio": "https://github.com/janesmith",
+  "country": "NG",
+  "state": "Lagos",
+  "cv_s3_key": "submissions/cv/1752263703199.pdf",
+  "submission_id": "SB1234567890124"
+}
+
+### Test Frontend Developer Candidate  
+POST http://localhost:3000/api/v2/candidates
+Content-Type: application/json
+
+{
+  "firstname": "Mike",
+  "lastname": "Johnson",
+  "email": "mike.johnson@example.com",
+  "phone_number": "+234555666777",
+  "years_experience": 3,
+  "preferred_work_mode": "FULLTIME_HYBRID",
+  "primary_skills": ["React", "TypeScript", "Next.js", "Tailwind CSS"],
+  "soft_skills": ["Creativity", "Attention to Detail", "Communication"],
+  "linkedin_profile": "https://linkedin.com/in/mikejohnson",
+  "github_portfolio": "https://github.com/mikejohnson",
+  "country": "NG",
+  "state": "Abuja",
+  "cv_s3_key": "submissions/cv/1752263703199.pdf",
+  "submission_id": "SB1234567890125"
+}

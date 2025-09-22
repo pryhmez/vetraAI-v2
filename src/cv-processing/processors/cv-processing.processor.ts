@@ -4,7 +4,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { CVProcessingService } from '../cv-processing.service';
 
 export interface CVProcessingJob {
-  cvAnalysisId: number;
+  cvAnalysisId?: number; // Optional - will be created if not provided
   candidateId: string;
   cvS3Key: string;
 }
@@ -18,7 +18,7 @@ export class CVProcessingProcessor {
 
   @Process('process-cv')
   async handleCVProcessing(job: Job<CVProcessingJob>) {
-    const { cvAnalysisId, candidateId } = job.data;
+    const { cvAnalysisId, candidateId, cvS3Key } = job.data;
 
     this.logger.log(`Starting CV processing for candidate ${candidateId}, analysis ${cvAnalysisId}`);
 
@@ -26,12 +26,23 @@ export class CVProcessingProcessor {
       // Update job progress
       await job.progress(10);
 
-      // Reprocess the CV (this will handle the full pipeline)
-      const result = await this.cvProcessingService.reprocessCV(cvAnalysisId);
+      let result;
+
+      if (cvAnalysisId) {
+        // Reprocess existing CV analysis
+        result = await this.cvProcessingService.reprocessCV(cvAnalysisId);
+      } else {
+        // Process new CV (this will create the analysis)
+        result = await this.cvProcessingService.processCV({
+          candidateId,
+          cvS3Key,
+          processAsync: false, // Process synchronously in the queue
+        });
+      }
 
       await job.progress(100);
 
-      this.logger.log(`CV processing completed for candidate ${candidateId}, analysis ${cvAnalysisId}`);
+      this.logger.log(`CV processing completed for candidate ${candidateId}, analysis ${result.cvAnalysisId}`);
 
       return result;
     } catch (error) {

@@ -2,7 +2,7 @@
 # Use this file with REST Client extension in VS Code
 
 ### 1. First, create a candidate with CV S3 key
-POST http://localhost:7070/candidates
+POST http://localhost:7070/api/v2/candidates
 Content-Type: application/json
 
 {
@@ -21,7 +21,7 @@ Content-Type: application/json
 
 ### 2. Process CV synchronously from S3
 # Replace {{candidateId}} with the ID from step 1
-POST http://localhost:7070/cv-processing/process
+POST http://localhost:7070/api/v2/cv-processing/process
 Content-Type: application/json
 
 {
@@ -31,7 +31,7 @@ Content-Type: application/json
 }
 
 ### 3. Process CV asynchronously from S3
-POST http://localhost:7070/cv-processing/process-async
+POST http://localhost:7070/api/v2/cv-processing/process-async
 Content-Type: application/json
 
 {
@@ -41,22 +41,22 @@ Content-Type: application/json
 
 ### 4. Check CV processing status
 # Replace {{cvAnalysisId}} with the ID from process response
-GET http://localhost:7070/cv-processing/status/{{cvAnalysisId}}
+GET http://localhost:7070/api/v2/cv-processing/status/{{cvAnalysisId}}
 
 ### 5. Reprocess an existing CV
-POST http://localhost:7070/cv-processing/reprocess/{{cvAnalysisId}}
+POST http://localhost:7070/api/v2/cv-processing/reprocess/{{cvAnalysisId}}
 
 ### 6. Get CV analysis for a candidate
-GET http://localhost:7070/cv-processing/candidate/{{candidateId}}
+GET http://localhost:7070/api/v2/cv-processing/candidate/{{candidateId}}
 
 ### 7. Get updated candidate with CV analysis
-GET http://localhost:7070/candidates/{{candidateId}}
+GET http://localhost:7070/api/v2/candidates/{{candidateId}}
 
 ### 8. Search candidates with new skills from CV
-GET http://localhost:7070/candidates/search?skills=React,Node.js
+GET http://localhost:7070/api/v2/candidates/search?skills=React,Node.js
 
 ### 9. Test with a real S3 key (if you have one)
-POST http://localhost:7070/cv-processing/process
+POST http://localhost:7070/api/v2/cv-processing/process
 Content-Type: application/json
 
 {

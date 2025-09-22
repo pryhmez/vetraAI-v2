@@ -17,7 +17,12 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json"
+    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "reanalyze-cvs": "ts-node -r tsconfig-paths/register src/scripts/reanalyze-cvs.ts",
+    "check-cv-status": "ts-node -r tsconfig-paths/register src/scripts/check-cv-status.ts",
+    "test-single-cv": "ts-node -r tsconfig-paths/register src/scripts/test-single-cv.ts",
+    "test-specific-candidate": "ts-node -r tsconfig-paths/register src/scripts/test-specific-candidate.ts",
+    "seed-skills": "ts-node -r tsconfig-paths/register src/scripts/seed-master-skills.ts"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
@@ -29,7 +34,9 @@
     "@nestjs/swagger": "^11.2.0",
     "@nestjs/typeorm": "^11.0.0",
     "@types/multer": "^2.0.0",
+    "@types/pdf-parse": "^1.1.5",
     "aws-sdk": "^2.1692.0",
+    "axios": "^1.12.2",
     "bull": "^4.16.5",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.2",

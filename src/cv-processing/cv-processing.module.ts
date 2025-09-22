@@ -14,6 +14,7 @@ import { CandidateSkill } from '../candidate/entities/candidate-skill.entity';
 import { WorkExperience } from '../candidate/entities/work-experience.entity';
 import { Project } from '../candidate/entities/project.entity';
 import { MasterSkillsDictionary } from '../candidate/entities/master-skills-dictionary.entity';
+import { LLMModule } from '../llm/llm.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { MasterSkillsDictionary } from '../candidate/entities/master-skills-dict
     BullModule.registerQueue({
       name: 'cv-processing',
     }),
+    LLMModule,
   ],
   controllers: [CVProcessingController],
   providers: [

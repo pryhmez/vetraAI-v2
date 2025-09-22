@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { BullModule } from '@nestjs/bull';
 import { CandidateService } from './candidate.service';
 import { CandidateController } from './candidate.controller';
 import { Candidate } from './entities/candidate.entity';
@@ -16,7 +17,10 @@ import { MasterSkillsDictionary } from './entities/master-skills-dictionary.enti
       WorkExperience,
       Project,
       MasterSkillsDictionary,
-    ])
+    ]),
+    BullModule.registerQueue({
+      name: 'cv-processing',
+    }),
   ],
   controllers: [CandidateController],
   providers: [CandidateService],
