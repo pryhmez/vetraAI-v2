@@ -1,0 +1,83 @@
+# Vetra AI - API Testing
+# Use this file with REST Client extension in VS Code or similar tools
+
+### Health Check
+GET http://localhost:7070/health
+
+### Get API Documentation
+GET http://localhost:7070/api
+
+### Create a new candidate with enhanced fields
+POST http://localhost:7070/candidates
+Content-Type: application/json
+
+{
+  "firstname": "John",
+  "lastname": "Doe",
+  "email": "john.doe@example.com",
+  "phoneNumber": "+234-801-234-5678",
+  "yearsExperience": 5,
+  "seniorityLevel": "mid",
+  "preferredWorkMode": "FULLTIME_REMOTE",
+  "country": "Nigeria",
+  "state": "Lagos",
+  "city": "Ikeja",
+  "salaryExpectationMin": 150000,
+  "salaryExpectationMax": 250000,
+  "salaryCurrency": "NGN",
+  "availabilityStatus": "available",
+  "primarySkills": ["React", "Node.js", "TypeScript"],
+  "softSkills": ["Leadership", "Communication"],
+  "linkedinProfile": "https://linkedin.com/in/johndoe",
+  "githubPortfolio": "https://github.com/johndoe",
+  "source": "job_board"
+}
+
+### Create another candidate for testing
+POST http://localhost:7070/candidates
+Content-Type: application/json
+
+{
+  "firstname": "Jane",
+  "lastname": "Smith",
+  "email": "jane.smith@example.com",
+  "phoneNumber": "+234-802-345-6789",
+  "yearsExperience": 3,
+  "seniorityLevel": "junior",
+  "preferredWorkMode": "FULLTIME_HYBRID",
+  "country": "Nigeria",
+  "state": "Enugu",
+  "city": "Enugu",
+  "salaryExpectationMin": 100000,
+  "salaryExpectationMax": 180000,
+  "salaryCurrency": "NGN",
+  "availabilityStatus": "available",
+  "primarySkills": ["Python", "Django", "PostgreSQL"],
+  "softSkills": ["Problem Solving", "Teamwork"],
+  "linkedinProfile": "https://linkedin.com/in/janesmith",
+  "source": "referral"
+}
+
+### Get all candidates
+GET http://localhost:7070/candidates
+
+### Search candidates by skills
+GET http://localhost:7070/candidates/search?skills=React,Node.js
+
+### Search candidates by location
+GET http://localhost:7070/candidates/search?state=Lagos
+
+### Search candidates by experience and location
+GET http://localhost:7070/candidates/search?state=Enugu&minYears=2&maxYears=5
+
+### Search candidates by seniority level
+GET http://localhost:7070/candidates/search?seniorityLevel=mid
+
+### Search candidates by work mode
+GET http://localhost:7070/candidates/search?workMode=FULLTIME_REMOTE
+
+### Complex search - React developers in Lagos with 3+ years experience
+GET http://localhost:7070/candidates/search?skills=React&state=Lagos&minYears=3
+
+### Get specific candidate by ID (replace with actual ID from creation response)
+GET http://localhost:7070/candidates/{{candidateId}}

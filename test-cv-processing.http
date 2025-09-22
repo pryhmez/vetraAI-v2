@@ -1,0 +1,66 @@
+# CV Processing API Tests (S3-based)
+# Use this file with REST Client extension in VS Code
+
+### 1. First, create a candidate with CV S3 key
+POST http://localhost:7070/candidates
+Content-Type: application/json
+
+{
+  "firstname": "John",
+  "lastname": "Developer",
+  "email": "john.developer@example.com",
+  "phoneNumber": "+234-801-234-5678",
+  "yearsExperience": 3,
+  "preferredWorkMode": "FULLTIME_REMOTE",
+  "country": "Nigeria",
+  "state": "Lagos",
+  "primarySkills": ["JavaScript"],
+  "softSkills": ["Communication"],
+  "cvS3Key": "cvs/sample-cv.pdf"
+}
+
+### 2. Process CV synchronously from S3
+# Replace {{candidateId}} with the ID from step 1
+POST http://localhost:7070/cv-processing/process
+Content-Type: application/json
+
+{
+  "candidateId": "{{candidateId}}",
+  "cvS3Key": "cvs/sample-cv.pdf",
+  "processAsync": false
+}
+
+### 3. Process CV asynchronously from S3
+POST http://localhost:7070/cv-processing/process-async
+Content-Type: application/json
+
+{
+  "candidateId": "{{candidateId}}",
+  "cvS3Key": "cvs/sample-cv.pdf"
+}
+
+### 4. Check CV processing status
+# Replace {{cvAnalysisId}} with the ID from process response
+GET http://localhost:7070/cv-processing/status/{{cvAnalysisId}}
+
+### 5. Reprocess an existing CV
+POST http://localhost:7070/cv-processing/reprocess/{{cvAnalysisId}}
+
+### 6. Get CV analysis for a candidate
+GET http://localhost:7070/cv-processing/candidate/{{candidateId}}
+
+### 7. Get updated candidate with CV analysis
+GET http://localhost:7070/candidates/{{candidateId}}
+
+### 8. Search candidates with new skills from CV
+GET http://localhost:7070/candidates/search?skills=React,Node.js
+
+### 9. Test with a real S3 key (if you have one)
+POST http://localhost:7070/cv-processing/process
+Content-Type: application/json
+
+{
+  "candidateId": "{{candidateId}}",
+  "cvS3Key": "path/to/your/cv.pdf",
+  "processAsync": false
+}

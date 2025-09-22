@@ -1,0 +1,120 @@
+# AI Agent API Tests
+# Use this file with REST Client extension in VS Code
+
+### 1. Health check for AI Agent
+GET http://localhost:7070/ai-agent/health
+
+### 2. Demo endpoint - Test "digital marketer in Enugu"
+POST http://localhost:7070/ai-agent/demo
+Content-Type: application/json
+
+{
+  "query": "digital marketer in Enugu"
+}
+
+### 3. Start a new chat session
+POST http://localhost:7070/ai-agent/chat
+Content-Type: application/json
+
+{
+  "message": "I'm looking for a backend developer in Lagos",
+  "userId": "test-user-123"
+}
+
+### 4. Continue conversation with session ID (replace with actual sessionId from step 3)
+POST http://localhost:7070/ai-agent/chat
+Content-Type: application/json
+
+{
+  "message": "I need someone with React and Node.js experience",
+  "sessionId": "{{sessionId}}"
+}
+
+### 5. Send follow-up response (replace with actual sessionId)
+POST http://localhost:7070/ai-agent/chat/{{sessionId}}/follow-up
+Content-Type: application/json
+
+{
+  "response": "Show me candidates with 3+ years experience"
+}
+
+### 6. Get chat history (replace with actual sessionId)
+GET http://localhost:7070/ai-agent/chat/{{sessionId}}/history
+
+### 7. Get skill suggestions
+GET http://localhost:7070/ai-agent/skills/suggestions?q=digital marketing
+
+### 8. Get user sessions
+GET http://localhost:7070/ai-agent/sessions?userId=test-user-123
+
+### 9. End chat session (replace with actual sessionId)
+POST http://localhost:7070/ai-agent/chat/{{sessionId}}/end
+
+### 10. Test various queries
+
+# Marketing query
+POST http://localhost:7070/ai-agent/demo
+Content-Type: application/json
+
+{
+  "query": "marketing people in Lagos"
+}
+
+# Frontend developer query
+POST http://localhost:7070/ai-agent/demo
+Content-Type: application/json
+
+{
+  "query": "senior React developer with 5+ years experience"
+}
+
+# Python developer query
+POST http://localhost:7070/ai-agent/demo
+Content-Type: application/json
+
+{
+  "query": "Python developer for machine learning projects"
+}
+
+# Vague query
+POST http://localhost:7070/ai-agent/demo
+Content-Type: application/json
+
+{
+  "query": "I need someone good with computers"
+}
+
+# Location-specific query
+POST http://localhost:7070/ai-agent/demo
+Content-Type: application/json
+
+{
+  "query": "fullstack developers in Abuja who can work remotely"
+}
+
+### 11. Test conversational flow
+POST http://localhost:7070/ai-agent/chat
+Content-Type: application/json
+
+{
+  "message": "Hi, I'm looking for developers",
+  "userId": "conversation-test"
+}
+
+# Follow up with more details
+POST http://localhost:7070/ai-agent/chat
+Content-Type: application/json
+
+{
+  "message": "Specifically JavaScript developers",
+  "sessionId": "{{sessionId}}"
+}
+
+# Refine further
+POST http://localhost:7070/ai-agent/chat
+Content-Type: application/json
+
+{
+  "message": "In Lagos, with React experience",
+  "sessionId": "{{sessionId}}"
+}
